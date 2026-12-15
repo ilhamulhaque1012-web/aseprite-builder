@@ -87,7 +87,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          cat << 'EOF' > /usr/local/bin/unzip
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat << 'EOF' > "$RUNNER_TEMP/bin/unzip"
           #!/usr/bin/env bash
           dest="."
           zipfile=""
@@ -101,7 +102,8 @@ jobs:
           mkdir -p "$dest"
           7z x "$zipfile" "-o$dest" -y >/dev/null
           EOF
-          chmod +x /usr/local/bin/unzip
+          chmod +x "$RUNNER_TEMP/bin/unzip"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - uses: aseprite/get-ninja@main
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
