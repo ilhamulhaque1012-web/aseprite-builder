@@ -83,6 +83,25 @@ jobs:
             curl -L -O https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
             unzip Skia-Linux-Release-x64.zip -d skia
           fi
+      - name: Ensure unzip is available on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cat << 'EOF' > /usr/local/bin/unzip
+          #!/usr/bin/env bash
+          dest="."
+          zipfile=""
+          while [[ $# -gt 0 ]]; do
+            case "$1" in
+              -d) dest="$2"; shift 2 ;;
+              -*) shift ;;
+              *) zipfile="$1"; shift ;;
+            esac
+          done
+          mkdir -p "$dest"
+          7z x "$zipfile" "-o$dest" -y >/dev/null
+          EOF
+          chmod +x /usr/local/bin/unzip
       - uses: aseprite/get-ninja@main
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
